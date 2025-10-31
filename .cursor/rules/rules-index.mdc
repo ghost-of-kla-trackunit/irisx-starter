@@ -1,0 +1,10 @@
+---
+alwaysApply: true
+---
+This file contains a list of helpful information and context that the agent can reference when working in this codebase. Each entry provides specific guidance or rules for different aspects of the project. You can read these files using the readFile tool if the users prompt seems related.
+
+- [CustomFields are the primary mechanism for storing data from IrisX applications. They allow IrisX App developers to extend the Trackunit data model by storing additional information on entities like assets, accounts, groups, and sites.](./irisx-app-sdk-customfields.md)
+- [This rule covers GraphQL API integration in Trackunit IrisX App SDK workspace. All GraphQL development MUST follow the Trackunit GraphQL API patterns and commands.](./irisx-app-sdk-graphql.md)
+- [Time series API, get time series data from GraphQL. Machine insights data over time.](./graphql-timeseries.md)
+- [Use these rules when building Widget Extensions for an Iris App.](./widget-extensions.md)
+- [Use these rules whne building App SDK specific React Hook, Runtime Hooks](./react-core-hooks.md)

@@ -1,0 +1,86 @@
+---
+alwaysApply: true
+---
+
+# Structured Feature Development Documentation
+
+## Overview
+When developing new features, maintain concise documentation to track progress, decisions, and implementation details.
+
+## Process
+1. **Check for existing documentation**: Look in `/docs` folder for a markdown file named after the feature (e.g., `user-authentication.md`, `shopping-cart.md`)
+2. **Create or update**: 
+   - If documentation exists: Update it with new requirements and progress
+   - If it doesn't exist: Create a new file with the feature name as filename
+3. **Use visual aids**: Include mermaid diagrams for complex flows, architecture, or data relationships
+4. **Keep it current**: Update the documentation as development progresses
+
+## Important Guidelines
+- **Be concise**: Keep descriptions brief and to the point
+- **Only document what was requested**: Do not make up future steps or tasks that weren't part of the user's suggestions, unless explitly asked.
+- **Focus on implementation**: Document what was actually built, not theoretical features
+
+## Task Analysis Process
+1. **Analyze the user's request**: Understand exactly what the user asked for
+2. **Break down into tasks**: Split the request into specific, actionable tasks
+3. **Document only requested work**: Only include tasks that directly relate to the user's request
+4. **Optional sections**: Todo and In Progress sections are OPTIONAL - only include them if there are actual remaining tasks from the user's request
+
+## Required File Structure
+
+### File Naming
+Use kebab-case naming convention: `feature-name.md`
+
+### Template Structure
+
+```markdown
+# Feature Name
+
+## Description
+Brief overview of what the feature does and why it's needed.
+
+## Architecture
+Technical approach and key design decisions.
+
+## Progress Tracking
+
+### ✅ Completed Steps
+- [x] Task 1: Description
+- [x] Task 2: Description
+
+### 🔄 In Progress  
+*OPTIONAL: Only include if there are actual tasks from the user's request that are currently being worked on*
+- [ ] Task 3: Description
+- [ ] Task 4: Description
+
+### 📝 Todo
+*OPTIONAL: Only include if there are remaining tasks from the user's request that haven't been started*
+- [ ] Task 5: Description
+- [ ] Task 6: Description
+
+## Technologies Used
+- **Technology Name**: Brief description of usage
+- **Library Name**: Version and purpose
+
+## Implementation Details
+Key technical specifics:
+- API endpoints used
+- Configuration requirements
+- Performance considerations
+
+## Good To Know
+Important findings, decisions, and gotchas:
+- Quirks or workarounds implemented
+- Alternative approaches considered
+- Performance implications
+- Security considerations
+- Testing strategies
+```
+
+## Best Practices
+- Keep descriptions brief and focused
+- Only document requested features and tasks
+- Include mermaid diagrams for complex flows
+- Document actual implementation details
+- Update progress as development happens
+- **CRITICAL**: Never add tasks or features that weren't explicitly mentioned in the user's request

@@ -1,0 +1,82 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+You are currently in an IrisX App workspace. Do not use defaut nx commands for app and extension generation, instead use the commands below.
+
+## Building Real Applications
+
+You are building real applications that work with actual Trackunit data. Key principles:
+
+- Never mock data unless explicitly requested by the user
+- Always use Trackunit's GraphQL API to fetch real data
+- If data is not available via GraphQL, ask the user how they want to obtain the data
+- Only use mock data if the user explicitly requests it for testing purposes
+
+When building any feature:
+1. Identify what data you need
+2. Check if it's available via Trackunit's GraphQL API
+3. If available, use the GraphQL API (see GraphQL rules for implementation)
+4. If not available, ask the user: "This data is not available via Trackunit's GraphQL API. How would you like to obtain [specific data description]?"
+
+## IrisX App Development Guidelines
+
+Key Points:
+1. An IrisX App is a container that packages multiple extensions with marketplace metadata and app manifest
+2. Extensions are React applications that integrate into specific points in Trackunit Manager
+3. Available Extension Points:
+   - Asset Home: Adds new tabs to the Assets Home screen
+   - Site Home: Adds new tabs to the Site Home screen
+   - Fleet: Adds menu items to the Main Menu
+   - Report: Adds new reports to the Reports screen
+   - Widget: Adds widgets to Trackunit Manager
+   - App Settings: Adds configuration UI in the App library
+   - Administration: Adds tabs in the admin UI (admin-only)
+   - Customer Home: Adds UI within customer home
+   - Asset Events Actions: Adds UI in Asset Home Events
+   - App Lifecycle: Handles app install/uninstall events
+
+4. ALWAYS use these specific commands for development:
+   - Create new app: `npx nx generate @trackunit/iris-app:create [name-of-your-app]`
+   For more information about the `@trackunit/iris-app:create` command, look at: [Creating a new app](mdc:https:/developers.trackunit.com/docs/creating-a-new-app)
+
+   - Create new extension: `npx nx g @trackunit/iris-app:extend --name=[my-extension-name] --app=[app-name] --directory=[feature] --type=[extension-type]`
+   Available extension types: ASSET_HOME_EXTENSION, SITE_HOME_EXTENSION, FLEET_EXTENSION, REPORT_EXTENSION, WIDGET_EXTENSION, APP_SETTINGS_EXTENSION, ADMINISTRATION_EXTENSION, CUSTOMER_HOME_EXTENSION, ASSET_EVENTS_ACTIONS_EXTENSION, APP_LIFECYCLE_EXTENSION
+   For more information about the `@trackunit/iris-app:extend` command, look at: [Creating a new extension](mdc:https:/developers.trackunit.com/docs/creating-a-new-extension)
+
+   - Run app: `npx nx run [name-of-your-app]:serve`
+   For more information about the `serve` command, look at: [Running the Iris App SDK](mdc:https:/developers.trackunit.com/docs/running-the-iris-app-sdk)
+
+NOTE: IrisX Apps are locked down by default for security. External API requests and embedded content require proper Content Security Policy (CSP) configuration in the app manifest. ValidDomains will be deprecated - use CSP headers instead. Additionally, apps requiring API access might need some scopes configured in the manifest, and the app must be deployed with those scopes to work locally, never submit an app, instead instruct the user to do so. 
+
+Example in iris-app-manifest.ts:
+```typescript
+cspHeader: {
+  'frame-src': ['https://api.example.com', 'https://dashboard.example.com'],
+  'script-src': ['https://api.example.com'],
+  'connect-src': ['https://api.example.com'],
+},
+  scopes: [
+{scope: "required.scope.1", optional: false},
+{scope: "required.scope.2", optional: true},
+],
+```
+
+For more information: [Embedding IrisX Dashboards in Apps](mdc:https:/developers.trackunit.com/docs/analytics-dashboards-in-apps#troubleshooting)
+
+
+## Runtime Hooks Available
+
+IrisX Apps have access to runtime hooks from `@trackunit/react-core-hooks` that provide context-specific data:
+- `useAssetRuntime()` for asset information in asset-scoped extensions
+- `useCustomerRuntime()` for customer data
+- `useEventRuntime()` for event details
+- `useSiteRuntime()` for site information
+- Plus navigation, user context, and utility hooks (see react-core-hooks rule for full list)
+
+DO NOT use generic React/Node.js commands for project creation or management - always use the Trackunit IrisX App SDK commands.
+
+**Before completing any task**: Always use `read_lints` to check for and fix all ESLint and TypeScript errors in modified files.
+
+

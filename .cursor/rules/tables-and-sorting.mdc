@@ -1,0 +1,126 @@
+---
+alwaysApply: false
+---
+# 📊 Trackunit Table with Filtering & Sorting
+
+Create interactive data tables with server-side filtering, sorting, and pagination using Trackunit components and GraphQL.
+
+## 🎯 When to Apply
+- Building asset management interfaces
+- Creating user administration tables  
+- Developing dashboard data grids
+- Implementing reporting interfaces with large datasets
+- Any UI requiring interactive table features (filter/sort/paginate)
+
+## 🔧 Required Imports
+```typescript
+import { Table, useTable, TextCell, DateCell } from '@trackunit/react-table';
+import { FilterBar, useFilterBar } from '@trackunit/filters-filter-bar';
+import { usePaginationQuery } from '@trackunit/react-graphql-hooks';
+import { createColumnHelper, SortingState } from '@tanstack/react-table';
+import { useBrandFilter, useModelFilter } from '@trackunit/filters-asset-filters';
+```
+
+## ✅ Valid Implementation
+
+```typescript
+const AssetTable = () => {
+  // Setup filters with proper naming
+  const filterBar = useFilterBar({
+    name: "assetFilters",
+    filterBarDefinition: { 
+      brand: useBrandFilter(),
+      model: useModelFilter() 
+    }
+  });
+
+  // Server-side sorting state
+  const [sorting, setSorting] = useState<SortingState>([]);
+
+  // GraphQL query with filters
+  const { data, loading, error, pagination } = usePaginationQuery(GetAssetsDocument, {
+    variables: { first: 50, ...filterBar.selectedFilters },
+    pageSize: 50,
+  });
+
+  // Transform data with useMemo
+  const assets = useMemo(() => 
+    data?.assets.edges.map(edge => ({ ...edge.node, id: edge.node.id })) ?? [], 
+    [data]
+  );
+
+  // Define columns with proper cell components
+  const columns = useMemo(() => [
+    columnHelper.accessor('name', {
+      cell: ({ row: { original } }) => <TextCell text={original.name} />,
+      header: "Asset Name",
+      enableSorting: true,
+    }),
+    columnHelper.accessor('createdAt', {
+      cell: ({ row: { original } }) => <DateCell date={original.createdAt} />,
+      header: "Created",
+      enableSorting: true,
+    }),
+  ], []);
+
+  // Setup table with manual sorting
+  const { table } = useTable({
+    data: assets,
+    columns,
+    enableSorting: true,
+    manualSorting: true,
+    state: { sorting },
+    onSortingChange: setSorting,
+  });
+
+  return (
+    <>
+      <FilterBar filterBar={filterBar} />
+      <Table 
+        table={table} 
+        loading={loading} 
+        error={error} 
+        pagination={pagination}
+        onRowClick={(row) => navigateToAsset(row.original.id)}
+      />
+    </>
+  );
+};
+```
+
+## ❌ Invalid Implementation
+
+```typescript
+// DON'T: Missing useMemo optimization
+const columns = [
+  columnHelper.accessor('name', {
+    cell: ({ getValue }) => getValue(), // Wrong: Use TextCell component
+    header: "Name"
+  })
+];
+
+// DON'T: Client-side sorting on large datasets
+const { table } = useTable({
+  data: assets,
+  columns,
+  enableSorting: true,
+  manualSorting: false, // Wrong: Should be true for server-side
+});
+
+// DON'T: Missing filter integration
+const { data } = usePaginationQuery(GetAssetsDocument, {
+  variables: { first: 50 }, // Wrong: Missing filter variables
+});
+
+// DON'T: No row click handler
+<Table table={table} loading={loading} />
+```
+
+## 🎯 Key Requirements
+
+- **Always use `useMemo`** for data transformation and column definitions
+- **Enable `manualSorting: true`** for datasets > 1000 items  
+- **Integrate filter state** with GraphQL variables using spread operator
+- **Use Trackunit cell components** (`TextCell`, `DateCell`) for consistency
+- **Implement `onRowClick`** for navigation or detail views
+- **Sync state properly** between filters, sorting, and GraphQL queries
